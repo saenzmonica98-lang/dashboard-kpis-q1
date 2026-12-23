@@ -842,7 +842,7 @@ table { border-collapse: collapse; width: 100%; }
           <p class="section__eyebrow">03 · Velocidad</p>
           <h2 class="section__title">Time to Hire</h2>
         </div>
-        <p class="section__sub">Días hábiles desde apertura hasta contratación. Equipos TH y OPS.</p>
+        <p class="section__sub">Días hábiles desde la solicitud hasta el cierre, por mes de cierre.</p>
       </div>
 
       <div class="grid-2">
@@ -891,7 +891,7 @@ table { border-collapse: collapse; width: 100%; }
           <p class="section__eyebrow">04 · Operación</p>
           <h2 class="section__title">Time to Fill · Operaciones</h2>
         </div>
-        <p class="section__sub">Días desde requisición hasta llenado de la posición.</p>
+        <p class="section__sub">Días calendario desde la solicitud hasta el inicio de labores, por mes de cierre.</p>
       </div>
 
       <div class="card">
@@ -909,7 +909,7 @@ table { border-collapse: collapse; width: 100%; }
           <p class="section__eyebrow">05 · Cierre</p>
           <h2 class="section__title">Fill Rate</h2>
         </div>
-        <p class="section__sub">Porcentaje de vacantes cerradas sobre el total abierto.</p>
+        <p class="section__sub">Porcentaje de vacantes solicitadas en el mes que se cerraron ese mismo mes.</p>
       </div>
 
       <div class="grid-2">
@@ -922,6 +922,7 @@ table { border-collapse: collapse; width: 100%; }
           </div>
           <div class="chart-wrap"><canvas id="chartFillTH"></canvas></div>
           <table class="data-table" id="tableFillTH"></table>
+          <p class="card__insight" id="fillTHInsight">—</p>
         </div>
 
         <div class="card">
@@ -956,7 +957,7 @@ table { border-collapse: collapse; width: 100%; }
           <p class="section__eyebrow">06 · Riesgo</p>
           <h2 class="section__title">Rotación temprana · 0–90 días</h2>
         </div>
-        <p class="section__sub">Salidas dentro de los primeros 90 días post-contratación.</p>
+        <p class="section__sub">Porcentaje de ingresos de cada mes que salió en sus primeros 90 días.</p>
       </div>
 
       <div class="card">
@@ -1005,7 +1006,7 @@ table { border-collapse: collapse; width: 100%; }
           <div class="card__head">
             <div>
               <p class="card__eyebrow">Distribución</p>
-              <h3 class="card__title">Vacantes por sede</h3>
+              <h3 class="card__title">Vacantes cerradas · 15 sedes con más volumen</h3>
             </div>
           </div>
           <div class="chart-wrap chart-wrap--md"><canvas id="chartSedesVacantes"></canvas></div>
@@ -1015,7 +1016,7 @@ table { border-collapse: collapse; width: 100%; }
           <div class="card__head">
             <div>
               <p class="card__eyebrow">Velocidad</p>
-              <h3 class="card__title">Días promedio por sede</h3>
+              <h3 class="card__title">Días promedio · mismas 15 sedes</h3>
             </div>
           </div>
           <div class="chart-wrap chart-wrap--md"><canvas id="chartSedesDias"></canvas></div>
@@ -1037,7 +1038,7 @@ table { border-collapse: collapse; width: 100%; }
     <!-- ============== FOOTER ============== -->
     <footer class="footer">
       <p>© Viajero · People & Culture LATAM · Reporte preparado por el equipo de Reclutamiento</p>
-      <p class="footer__meta">Dashboard v1.0 · Datos cargados desde <code>js/data.js</code></p>
+      <p class="footer__meta">* Diciembre es parcial: corte al 23 de diciembre de 2026. Fuente: Data Requerimientos RyS. La rotación no incluye ingresos por línea de carrera o movimiento interno.</p>
     </footer>
 
   </main>
@@ -1054,150 +1055,771 @@ table { border-collapse: collapse; width: 100%; }
    ========================================================= */
 
 const DASHBOARD_DATA = {
-
-  /* -------- METADATOS DEL REPORTE -------- */
-  meta: {
-    company: "Viajero",
-    area: "Reclutamiento y Selección",
-    region: "LATAM",
-    period: "Enero – Abril 2025",
-    lastUpdate: "2025-04-30",
-    preparedBy: "Equipo People & Culture"
+  "meta": {
+    "company": "Viajero",
+    "area": "Reclutamiento y Selección",
+    "region": "LATAM",
+    "period": "Enero – Diciembre 2026",
+    "lastUpdate": "2026-12-23",
+    "preparedBy": "Equipo People & Culture"
   },
-
-  /* -------- KPIs PRINCIPALES (tarjetas superiores) -------- */
-  headlineKpis: {
-    totalVacantes:        { value: 120, label: "Vacantes gestionadas Q1",      delta: null,          unit: "", trend: null, sub: "TH: 52 · OPS: 68" },
-    timeToHireAvg:        { value: 13.2, label: "Time to Hire promedio",       delta: "+2.1",        unit: "días", trend: "up", status: "warn",   benchmark: 12 },
-    fillRateGlobal:       { value: 58,   label: "Fill Rate global",             delta: "-4",          unit: "%",    trend: "down", status: "warn",   benchmark: 70 },
-    rotacionTemprana:     { value: 67,   label: "Rotación 0–90 días",           delta: "+12",         unit: "%",    trend: "up",   status: "danger", benchmark: 35 }
+  "headlineKpis": {
+    "totalVacantes": {
+      "value": 372,
+      "label": "Vacantes cerradas 2026",
+      "delta": null,
+      "unit": "",
+      "trend": null,
+      "sub": "TH: 142 · OPS: 230 · Solicitadas: 423"
+    },
+    "timeToHireAvg": {
+      "value": "12,1",
+      "label": "Time to Hire promedio",
+      "delta": "-1,9",
+      "unit": "días",
+      "deltaUnit": " días vs. 2025",
+      "trend": "down",
+      "status": "warn",
+      "benchmark": 12
+    },
+    "fillRateGlobal": {
+      "value": "52,0",
+      "label": "Fill Rate global (mismo mes)",
+      "delta": "+2,9",
+      "unit": "%",
+      "deltaUnit": " pts vs. 2025",
+      "trend": "up",
+      "status": "danger",
+      "benchmark": 70
+    },
+    "rotacionTemprana": {
+      "value": "29,2",
+      "label": "Rotación 0–90 días",
+      "delta": null,
+      "unit": "%",
+      "trend": null,
+      "status": "ok",
+      "benchmark": 35
+    }
   },
-
-  /* -------- TIME TO HIRE · EQUIPO TH -------- */
-  timeToHireTH: {
-    avg: 10.7,
-    totalVacantes: 52,
-    meses: [
-      { mes: "Enero",   vacantes: 10, dias: 7.90,  status: "ok",   nota: "Estable · en meta" },
-      { mes: "Febrero", vacantes: 11, dias: 9.72,  status: "ok",   nota: "Aumento por Analista de Datos (24 días)" },
-      { mes: "Marzo",   vacantes: 19, dias: 12.73, status: "warn", nota: "Vacantes estratégicas y mando medio Paracas" }
+  "timeToHireTH": {
+    "avg": 11.44,
+    "totalVacantes": 142,
+    "meses": [
+      {
+        "mes": "Enero",
+        "vacantes": 18,
+        "dias": 12.06,
+        "status": "warn"
+      },
+      {
+        "mes": "Febrero",
+        "vacantes": 9,
+        "dias": 9.11,
+        "status": "ok"
+      },
+      {
+        "mes": "Marzo",
+        "vacantes": 25,
+        "dias": 11.04,
+        "status": "ok"
+      },
+      {
+        "mes": "Abril",
+        "vacantes": 14,
+        "dias": 15.64,
+        "status": "warn"
+      },
+      {
+        "mes": "Mayo",
+        "vacantes": 15,
+        "dias": 12.47,
+        "status": "warn"
+      },
+      {
+        "mes": "Junio",
+        "vacantes": 8,
+        "dias": 13.75,
+        "status": "warn"
+      },
+      {
+        "mes": "Julio",
+        "vacantes": 12,
+        "dias": 16.83,
+        "status": "danger"
+      },
+      {
+        "mes": "Agosto",
+        "vacantes": 15,
+        "dias": 7.8,
+        "status": "ok"
+      },
+      {
+        "mes": "Septiembre",
+        "vacantes": 19,
+        "dias": 6.68,
+        "status": "ok"
+      },
+      {
+        "mes": "Octubre",
+        "vacantes": 7,
+        "dias": 12.57,
+        "status": "warn"
+      }
     ],
-    insight: "Equipo TH sólido y consistente en tiempos de contratación."
+    "insight": "Pico en julio (16,8 días); agosto y septiembre fueron los meses más rápidos del año. Sin cierres registrados en noviembre y diciembre."
   },
-
-  /* -------- TIME TO HIRE · OPERACIONES -------- */
-  timeToHireOPS: {
-    avg: 8.03,
-    totalVacantes: 68,
-    meses: [
-      { mes: "Enero",   dias: 5.18,  status: "ok"   },
-      { mes: "Febrero", dias: 11.3,  status: "ok"   },
-      { mes: "Marzo",   dias: 12.35, status: "warn" }
+  "timeToHireOPS": {
+    "avg": 12.53,
+    "totalVacantes": 230,
+    "meses": [
+      {
+        "mes": "Enero",
+        "vacantes": 20,
+        "dias": 9.2,
+        "status": "ok"
+      },
+      {
+        "mes": "Febrero",
+        "vacantes": 22,
+        "dias": 12.14,
+        "status": "warn"
+      },
+      {
+        "mes": "Marzo",
+        "vacantes": 24,
+        "dias": 10.08,
+        "status": "ok"
+      },
+      {
+        "mes": "Abril",
+        "vacantes": 25,
+        "dias": 15.68,
+        "status": "warn"
+      },
+      {
+        "mes": "Mayo",
+        "vacantes": 15,
+        "dias": 8.67,
+        "status": "ok"
+      },
+      {
+        "mes": "Junio",
+        "vacantes": 18,
+        "dias": 10.56,
+        "status": "ok"
+      },
+      {
+        "mes": "Julio",
+        "vacantes": 32,
+        "dias": 15.78,
+        "status": "warn"
+      },
+      {
+        "mes": "Agosto",
+        "vacantes": 23,
+        "dias": 14.7,
+        "status": "warn"
+      },
+      {
+        "mes": "Septiembre",
+        "vacantes": 14,
+        "dias": 10.07,
+        "status": "ok"
+      },
+      {
+        "mes": "Octubre",
+        "vacantes": 12,
+        "dias": 20.25,
+        "status": "danger"
+      },
+      {
+        "mes": "Noviembre",
+        "vacantes": 14,
+        "dias": 10.71,
+        "status": "ok"
+      },
+      {
+        "mes": "Diciembre*",
+        "vacantes": 11,
+        "dias": 9.18,
+        "status": "ok"
+      }
     ],
-    insight: "Equipo OPS gestionó el 57% del volumen del trimestre."
+    "insight": "OPS cerró el 62% del volumen del año. Octubre fue el mes más lento (20,3 días)."
   },
-
-  /* -------- TIME TO FILL · OPERACIONES -------- */
-  timeToFillOPS: {
-    meses: [
-      { mes: "Enero",   dias: 17, status: "warn"   },
-      { mes: "Febrero", dias: 18, status: "warn"   },
-      { mes: "Marzo",   dias: 20, status: "danger" },
-      { mes: "Abril",   dias: 13, status: "ok"     }
+  "timeToFillOPS": {
+    "meses": [
+      {
+        "mes": "Enero",
+        "dias": 13.9,
+        "status": "ok"
+      },
+      {
+        "mes": "Febrero",
+        "dias": 16.8,
+        "status": "warn"
+      },
+      {
+        "mes": "Marzo",
+        "dias": 34.2,
+        "status": "danger"
+      },
+      {
+        "mes": "Abril",
+        "dias": 23.5,
+        "status": "danger"
+      },
+      {
+        "mes": "Mayo",
+        "dias": 14.9,
+        "status": "ok"
+      },
+      {
+        "mes": "Junio",
+        "dias": 18.9,
+        "status": "warn"
+      },
+      {
+        "mes": "Julio",
+        "dias": 28.5,
+        "status": "danger"
+      },
+      {
+        "mes": "Agosto",
+        "dias": 26.2,
+        "status": "danger"
+      },
+      {
+        "mes": "Septiembre",
+        "dias": 17.8,
+        "status": "warn"
+      },
+      {
+        "mes": "Octubre",
+        "dias": 37.4,
+        "status": "danger"
+      },
+      {
+        "mes": "Noviembre",
+        "dias": 15.8,
+        "status": "warn"
+      },
+      {
+        "mes": "Diciembre*",
+        "dias": 17.8,
+        "status": "warn"
+      }
     ],
-    insight: "Marzo y abril muestran presión operativa. Abril recupera."
+    "insight": "Promedio del año: 22,8 días calendario desde la solicitud hasta el inicio de labores. Los picos están en marzo y octubre."
   },
-
-  /* -------- FILL RATE · TH -------- */
-  fillRateTH: {
-    meses: [
-      { mes: "Enero",   rate: 62.5,  cerrados: 10, totales: 16, status: "danger" },
-      { mes: "Febrero", rate: 43.75, cerrados: 7,  totales: 16, status: "danger" },
-      { mes: "Marzo",   rate: 70.0,  cerrados: 14, totales: 20, status: "ok"     }
+  "fillRateTH": {
+    "meses": [
+      {
+        "mes": "Enero",
+        "rate": 60.0,
+        "cerrados": 9,
+        "totales": 15,
+        "status": "warn"
+      },
+      {
+        "mes": "Febrero",
+        "rate": 38.9,
+        "cerrados": 7,
+        "totales": 18,
+        "status": "danger"
+      },
+      {
+        "mes": "Marzo",
+        "rate": 73.7,
+        "cerrados": 14,
+        "totales": 19,
+        "status": "ok"
+      },
+      {
+        "mes": "Abril",
+        "rate": 43.8,
+        "cerrados": 7,
+        "totales": 16,
+        "status": "danger"
+      },
+      {
+        "mes": "Mayo",
+        "rate": 58.3,
+        "cerrados": 7,
+        "totales": 12,
+        "status": "danger"
+      },
+      {
+        "mes": "Junio",
+        "rate": 30.0,
+        "cerrados": 3,
+        "totales": 10,
+        "status": "danger"
+      },
+      {
+        "mes": "Julio",
+        "rate": 57.1,
+        "cerrados": 4,
+        "totales": 7,
+        "status": "danger"
+      },
+      {
+        "mes": "Agosto",
+        "rate": 70.6,
+        "cerrados": 12,
+        "totales": 17,
+        "status": "ok"
+      },
+      {
+        "mes": "Septiembre",
+        "rate": 65.4,
+        "cerrados": 17,
+        "totales": 26,
+        "status": "warn"
+      },
+      {
+        "mes": "Octubre",
+        "rate": 100.0,
+        "cerrados": 1,
+        "totales": 1,
+        "status": "ok"
+      },
+      {
+        "mes": "Noviembre",
+        "rate": 0.0,
+        "cerrados": 0,
+        "totales": 3,
+        "status": "danger"
+      },
+      {
+        "mes": "Diciembre*",
+        "rate": 0.0,
+        "cerrados": 0,
+        "totales": 3,
+        "status": "danger"
+      }
+    ],
+    "insight": "Año: 55,1% cerrado en el mismo mes. A la fecha de corte se ha cubierto el 90,5% de lo solicitado."
+  },
+  "fillRateOPS": {
+    "meses": [
+      {
+        "mes": "Enero",
+        "rate": 64.0,
+        "cerrados": 16,
+        "totales": 25,
+        "status": "warn"
+      },
+      {
+        "mes": "Febrero",
+        "rate": 66.7,
+        "cerrados": 18,
+        "totales": 27,
+        "status": "warn"
+      },
+      {
+        "mes": "Marzo",
+        "rate": 46.7,
+        "cerrados": 14,
+        "totales": 30,
+        "status": "danger"
+      },
+      {
+        "mes": "Abril",
+        "rate": 47.4,
+        "cerrados": 9,
+        "totales": 19,
+        "status": "danger"
+      },
+      {
+        "mes": "Mayo",
+        "rate": 60.0,
+        "cerrados": 9,
+        "totales": 15,
+        "status": "warn"
+      },
+      {
+        "mes": "Junio",
+        "rate": 45.5,
+        "cerrados": 10,
+        "totales": 22,
+        "status": "danger"
+      },
+      {
+        "mes": "Julio",
+        "rate": 54.1,
+        "cerrados": 20,
+        "totales": 37,
+        "status": "danger"
+      },
+      {
+        "mes": "Agosto",
+        "rate": 44.0,
+        "cerrados": 11,
+        "totales": 25,
+        "status": "danger"
+      },
+      {
+        "mes": "Septiembre",
+        "rate": 34.6,
+        "cerrados": 9,
+        "totales": 26,
+        "status": "danger"
+      },
+      {
+        "mes": "Octubre",
+        "rate": 40.0,
+        "cerrados": 6,
+        "totales": 15,
+        "status": "danger"
+      },
+      {
+        "mes": "Noviembre",
+        "rate": 52.9,
+        "cerrados": 9,
+        "totales": 17,
+        "status": "danger"
+      },
+      {
+        "mes": "Diciembre*",
+        "rate": 44.4,
+        "cerrados": 8,
+        "totales": 18,
+        "status": "danger"
+      }
+    ],
+    "insight": "Año: 50,4% cerrado en el mismo mes. A la fecha de corte se ha cubierto el 81,9% de lo solicitado."
+  },
+  "fillRatePorTipo": [
+    {
+      "tipo": "Operativo",
+      "rango": "51,1%",
+      "min": 51.1,
+      "max": 51.1,
+      "status": "danger"
+    },
+    {
+      "tipo": "Mandos medios",
+      "rango": "51,7%",
+      "min": 51.7,
+      "max": 51.7,
+      "status": "danger"
+    },
+    {
+      "tipo": "Administrativo",
+      "rango": "57,9%",
+      "min": 57.9,
+      "max": 57.9,
+      "status": "danger"
+    },
+    {
+      "tipo": "Estratégico",
+      "rango": "50,0%",
+      "min": 50.0,
+      "max": 50.0,
+      "status": "danger"
+    }
+  ],
+  "fillRatePorTipoInsight": "Ningún nivel llega al 70% en el mismo mes. A la fecha de corte, la cobertura es: Operativo 84,2% · Mandos medios 80,0% · Administrativo 93,0% · Estratégico 86,4%.",
+  "rotacionTemprana": {
+    "meses": [
+      {
+        "mes": "Enero",
+        "ingresos": 46,
+        "salidas": 11,
+        "rate": 23.9,
+        "status": "ok"
+      },
+      {
+        "mes": "Febrero",
+        "ingresos": 23,
+        "salidas": 8,
+        "rate": 34.8,
+        "status": "ok"
+      },
+      {
+        "mes": "Marzo",
+        "ingresos": 35,
+        "salidas": 10,
+        "rate": 28.6,
+        "status": "ok"
+      },
+      {
+        "mes": "Abril",
+        "ingresos": 32,
+        "salidas": 15,
+        "rate": 46.9,
+        "status": "warn"
+      },
+      {
+        "mes": "Mayo",
+        "ingresos": 30,
+        "salidas": 12,
+        "rate": 40.0,
+        "status": "warn"
+      },
+      {
+        "mes": "Junio",
+        "ingresos": 26,
+        "salidas": 6,
+        "rate": 23.1,
+        "status": "ok"
+      },
+      {
+        "mes": "Julio",
+        "ingresos": 29,
+        "salidas": 4,
+        "rate": 13.8,
+        "status": "ok"
+      },
+      {
+        "mes": "Agosto",
+        "ingresos": 32,
+        "salidas": 8,
+        "rate": 25.0,
+        "status": "ok"
+      }
+    ],
+    "insight": "74 de 253 ingresos de enero a agosto salieron en sus primeros 90 días. Abril y mayo superan el benchmark de 35%. Los ingresos desde septiembre aún no completan los 90 días."
+  },
+  "porPersona": {
+    "metaEquipo": 12,
+    "analistas": [
+      {
+        "nombre": "Diego",
+        "rol": "Analista de Reclutamiento",
+        "dias": 9.9,
+        "delta": -2.1,
+        "rqs": 65,
+        "status": "ok",
+        "nota": "Mayor volumen de cierres y menor tiempo promedio"
+      },
+      {
+        "nombre": "Mónica",
+        "rol": "Coordinadora TH",
+        "dias": 11.5,
+        "delta": -0.5,
+        "rqs": 50,
+        "status": "ok",
+        "nota": "En meta"
+      },
+      {
+        "nombre": "Andy",
+        "rol": "Analista de Reclutamiento",
+        "dias": 14.6,
+        "delta": 2.6,
+        "rqs": 28,
+        "status": "warn",
+        "nota": "Cierres hasta julio · mediana de 12 días"
+      }
     ]
   },
-
-  /* -------- FILL RATE · OPS -------- */
-  fillRateOPS: {
-    meses: [
-      { mes: "Enero",   rate: 72.7, cerrados: 16, totales: 22, status: "warn"   },
-      { mes: "Febrero", rate: 61.5, cerrados: 16, totales: 26, status: "danger" },
-      { mes: "Marzo",   rate: 45.0, cerrados: 9,  totales: 20, status: "danger" }
-    ],
-    insight: "Caída por mandos medios."
-  },
-
-  /* -------- FILL RATE POR TIPO -------- */
-  fillRatePorTipo: [
-    { tipo: "Operativo",     rango: "60–65%", min: 60, max: 65, status: "warn" },
-    { tipo: "Mandos medios", rango: "70–80%", min: 70, max: 80, status: "ok"   },
-    { tipo: "Estratégico",   rango: "70–80%", min: 70, max: 80, status: "ok"   }
+  "sedes": [
+    {
+      "sede": "OC Colombia",
+      "vacantes": 40,
+      "dias": 12.1,
+      "status": "warn"
+    },
+    {
+      "sede": "Cusco",
+      "vacantes": 39,
+      "dias": 14.7,
+      "status": "warn"
+    },
+    {
+      "sede": "Huacachina",
+      "vacantes": 31,
+      "dias": 11.2,
+      "status": "ok"
+    },
+    {
+      "sede": "Miraflores",
+      "vacantes": 27,
+      "dias": 9.1,
+      "status": "ok"
+    },
+    {
+      "sede": "Paracas",
+      "vacantes": 23,
+      "dias": 13.6,
+      "status": "warn"
+    },
+    {
+      "sede": "Bogotá",
+      "vacantes": 22,
+      "dias": 14.3,
+      "status": "warn"
+    },
+    {
+      "sede": "Barranco",
+      "vacantes": 20,
+      "dias": 16.3,
+      "status": "danger"
+    },
+    {
+      "sede": "Medellín",
+      "vacantes": 20,
+      "dias": 15.2,
+      "status": "warn"
+    },
+    {
+      "sede": "Arequipa",
+      "vacantes": 16,
+      "dias": 14.1,
+      "status": "warn"
+    },
+    {
+      "sede": "La Fortuna",
+      "vacantes": 15,
+      "dias": 9.4,
+      "status": "ok"
+    },
+    {
+      "sede": "San José",
+      "vacantes": 15,
+      "dias": 7.5,
+      "status": "ok"
+    },
+    {
+      "sede": "Bacalar",
+      "vacantes": 14,
+      "dias": 2.8,
+      "status": "ok"
+    },
+    {
+      "sede": "Guatapé",
+      "vacantes": 12,
+      "dias": 13.6,
+      "status": "warn"
+    },
+    {
+      "sede": "CDMX",
+      "vacantes": 11,
+      "dias": 16.5,
+      "status": "danger"
+    },
+    {
+      "sede": "Cali",
+      "vacantes": 10,
+      "dias": 11.5,
+      "status": "ok"
+    },
+    {
+      "sede": "Getsemaní",
+      "vacantes": 9,
+      "dias": 11.2,
+      "status": "ok"
+    },
+    {
+      "sede": "OC Perú",
+      "vacantes": 9,
+      "dias": 3.6,
+      "status": "ok"
+    },
+    {
+      "sede": "Tayrona",
+      "vacantes": 8,
+      "dias": 10.2,
+      "status": "ok"
+    },
+    {
+      "sede": "Cartagena",
+      "vacantes": 5,
+      "dias": 14.6,
+      "status": "warn"
+    },
+    {
+      "sede": "Salento",
+      "vacantes": 5,
+      "dias": 5.2,
+      "status": "ok"
+    },
+    {
+      "sede": "Santa Marta",
+      "vacantes": 5,
+      "dias": 16.8,
+      "status": "danger"
+    },
+    {
+      "sede": "San Andrés",
+      "vacantes": 4,
+      "dias": 10.5,
+      "status": "ok"
+    },
+    {
+      "sede": "Buenos Aires",
+      "vacantes": 3,
+      "dias": 11.3,
+      "status": "ok"
+    },
+    {
+      "sede": "Colonia",
+      "vacantes": 2,
+      "dias": 13.0,
+      "status": "warn"
+    },
+    {
+      "sede": "Pto. Escondido",
+      "vacantes": 2,
+      "dias": 13.5,
+      "status": "warn"
+    },
+    {
+      "sede": "Sayulita",
+      "vacantes": 2,
+      "dias": 12.5,
+      "status": "warn"
+    },
+    {
+      "sede": "Casco Viejo",
+      "vacantes": 1,
+      "dias": 12.0,
+      "status": "ok"
+    },
+    {
+      "sede": "Montevideo",
+      "vacantes": 1,
+      "dias": 9.0,
+      "status": "ok"
+    },
+    {
+      "sede": "Quito",
+      "vacantes": 1,
+      "dias": 49.0,
+      "status": "danger"
+    }
   ],
-  fillRatePorTipoInsight: "Operativo es el segmento más débil.",
-
-  /* -------- ROTACIÓN TEMPRANA (0–90 días) -------- */
-  rotacionTemprana: {
-    meses: [
-      { mes: "Enero",   rango: "40–50%", min: 40, max: 50, status: "warn"   },
-      { mes: "Febrero", rango: "50–60%", min: 50, max: 60, status: "warn"   },
-      { mes: "Marzo",   rango: "60–70%", min: 60, max: 70, status: "danger" },
-      { mes: "Abril",   rango: "65–75%", min: 65, max: 75, status: "danger" }
-    ],
-    insight: "Impactada por liderazgo, operación y compensación."
+  "sedesTotales": {
+    "vacantes": 372,
+    "dias": 12.1
   },
-
-  /* -------- TIME TO HIRE · POR PERSONA -------- */
-  porPersona: {
-    metaEquipo: 12,
-    analistas: [
-      { nombre: "Andy",   rol: "Analista de Reclutamiento", dias: 12, delta: 0,  rqs: 13, status: "ok",     nota: "Lidera el equipo · en meta" },
-      { nombre: "Diego",  rol: "Analista de Reclutamiento", dias: 14, delta: 1,  rqs: 16, status: "warn",   nota: "Leve ajuste sobre meta" },
-      { nombre: "Mónica", rol: "Coordinadora TH",           dias: 15, delta: 3,  rqs: 19, status: "danger", nota: "Mayor carga (19 RQs) · lidera el equipo TH" }
-    ],
-    insight: "Andy lidera tiempos · Mónica concentra mayor volumen como Coordinadora TH · Diego con leve ajuste."
-  },
-
-  /* -------- RANKING POR SEDE -------- */
-  sedes: [
-    { sede: "OC Colombia", vacantes: 15, dias: 10.9, status: "ok"     },
-    { sede: "Cusco",       vacantes: 10, dias: 20.1, status: "danger" },
-    { sede: "Paracas",     vacantes: 10, dias: 12.8, status: "warn"   },
-    { sede: "CDMX",        vacantes:  9, dias: 20.4, status: "danger" },
-    { sede: "Lima",        vacantes:  8, dias: 20.3, status: "danger" },
-    { sede: "Bacalar",     vacantes:  8, dias:  2.5, status: "ok"     },
-    { sede: "Bogotá",      vacantes:  7, dias: 16.0, status: "warn"   },
-    { sede: "La Fortuna",  vacantes:  6, dias:  3.3, status: "ok"     },
-    { sede: "Cali",        vacantes:  5, dias:  6.0, status: "ok"     },
-    { sede: "Medellín",    vacantes:  5, dias:  9.4, status: "ok"     }
-  ],
-  sedesTotales: { vacantes: 120, dias: 13.2 },
-
-  /* -------- INSIGHTS AUTOMÁTICOS / NARRATIVA EJECUTIVA -------- */
-  executiveInsights: [
+  "executiveInsights": [
     {
-      tipo: "fortaleza",
-      titulo: "Time to Hire bajo control en TH",
-      texto: "El equipo TH sostiene un promedio de 10.7 días hábiles, por debajo de la meta de 12. Es el músculo más estable del área."
+      "tipo": "fortaleza",
+      "titulo": "Contratamos más rápido que en 2025",
+      "texto": "El Time to Hire bajó de 14,0 a 12,1 días hábiles, casi en la meta de 12. TH promedia 11,4 y OPS 12,5."
     },
     {
-      tipo: "alerta",
-      titulo: "Fill Rate de OPS en deterioro",
-      texto: "OPS cayó de 72.7% (Ene) a 45% (Mar). El driver son los mandos medios. Requiere intervención táctica en sourcing y compensación."
+      "tipo": "alerta",
+      "titulo": "La mitad de las vacantes no se cierra en el mes",
+      "texto": "El 52,0% de las vacantes se cierra en el mismo mes en que se solicita, frente a la meta de 70%. A la fecha de corte se ha cubierto el 84,9%; siguen activas 43."
     },
     {
-      tipo: "alerta",
-      titulo: "Rotación 0–90 días al alza",
-      texto: "La rotación temprana pasó de ~45% a ~70% en cuatro meses. Causas reportadas: liderazgo, operación y compensación. Riesgo de pérdida de inversión en hiring."
+      "tipo": "alerta",
+      "titulo": "La rotación temprana se concentra en lo operativo",
+      "texto": "59 de las 74 salidas en 0–90 días son de cargos operativos. Cusco, Huacachina y Bogotá suman 26. El motivo más registrado es la renuncia voluntaria (34), seguido del periodo de prueba (28)."
     },
     {
-      tipo: "oportunidad",
-      titulo: "Concentración geográfica del problema",
-      texto: "Cusco, CDMX y Lima superan los 20 días promedio. Tres sedes concentran el 80% del retraso. Una estrategia focal puede mover la aguja del KPI global."
+      "tipo": "oportunidad",
+      "titulo": "CDMX y Barranco, las sedes más lentas",
+      "texto": "Entre las sedes con 10 o más cierres, CDMX (16,5 días) y Barranco (16,3) son las más lentas. Cusco pesa más por volumen: 39 cierres a 14,7 días."
     },
     {
-      tipo: "fortaleza",
-      titulo: "Andy lidera el ranking individual",
-      texto: "Andy cierra 13 RQs en 12 días promedio (en meta). Mónica, como Coordinadora TH, concentra el mayor volumen con 19 RQs; Diego mantiene un leve ajuste sobre meta."
+      "tipo": "fortaleza",
+      "titulo": "Diego y Mónica, dentro de la meta",
+      "texto": "Diego cerró 65 RQs en 9,9 días promedio y Mónica 50 en 11,5. Andy cerró 28 en 14,6, con cierres hasta julio."
     }
   ]
 };
@@ -1268,7 +1890,7 @@ function renderMeta() {
   const m = DASHBOARD_DATA.meta;
   $("#periodLabel").textContent = `${m.area} · ${m.region} · ${m.period}`;
   $("#periodPill").textContent  = m.period;
-  $("#lastUpdate").textContent  = new Date(m.lastUpdate).toLocaleDateString("es-CO", { day: "2-digit", month: "long", year: "numeric" });
+  $("#lastUpdate").textContent  = new Date(m.lastUpdate + "T12:00:00").toLocaleDateString("es-CO", { day: "2-digit", month: "long", year: "numeric" });
 }
 
 
@@ -1300,7 +1922,7 @@ function renderKpis() {
     {
       ...k.totalVacantes,
       status: "neutral",
-      sub: "Periodo Ene–Abr 2025",
+      sub: k.totalVacantes.sub,
       icon: "briefcase"
     },
     {
@@ -1331,7 +1953,7 @@ function renderKpis() {
 
     const deltaArrow = c.trend === "up" ? "↑" : (c.trend === "down" ? "↓" : "");
     const deltaHtml = c.delta == null ? "" :
-      `<span class="kpi-card__delta ${deltaClass}">${deltaArrow} ${c.delta}${c.unit}</span>`;
+      `<span class="kpi-card__delta ${deltaClass}">${deltaArrow} ${c.delta}${c.deltaUnit || c.unit}</span>`;
 
     return `
       <div class="kpi-card" data-status="${c.status || "neutral"}">
@@ -1422,6 +2044,7 @@ function renderFillRate() {
   $("#tableFillTH").innerHTML = renderFillRateTable(th.meses);
   $("#tableFillOPS").innerHTML = renderFillRateTable(ops.meses);
   $("#fillOPSInsight").textContent = ops.insight;
+  $("#fillTHInsight").textContent = th.insight;
 
   // Por tipo
   renderFillRateByType();
@@ -1472,48 +2095,45 @@ function renderRotacion() {
 
   const ctx = document.getElementById("chartRotacion").getContext("2d");
   const labels = r.meses.map(m => m.mes);
-  const mins = r.meses.map(m => m.min);
-  const maxs = r.meses.map(m => m.max);
-
   new Chart(ctx, {
     type: "line",
     data: {
       labels,
       datasets: [
         {
-          label: "Mínimo estimado",
-          data: mins,
-          borderColor: C.ink3,
-          backgroundColor: "rgba(185,28,28,0.04)",
-          borderWidth: 1.5,
-          tension: 0.35,
-          pointRadius: 3,
-          pointBackgroundColor: "#FFFFFF",
-          pointBorderColor: C.ink3,
-          fill: false
-        },
-        {
-          label: "Máximo estimado",
-          data: maxs,
-          borderColor: C.danger,
-          backgroundColor: "rgba(185,28,28,0.08)",
+          label: "Rotación 0–90 días",
+          data: r.meses.map(m => m.rate),
+          borderColor: C.ink,
+          backgroundColor: "rgba(250,71,19,0.06)",
           borderWidth: 2,
           tension: 0.35,
-          pointRadius: 4,
-          pointBackgroundColor: "#FFFFFF",
-          pointBorderColor: C.danger,
+          pointRadius: 5,
+          pointBackgroundColor: r.meses.map(m => statusColor(m.status)),
+          pointBorderColor: "#FFFFFF",
           pointBorderWidth: 2,
-          fill: "-1"
+          fill: true
+        },
+        {
+          label: "Benchmark 35%",
+          data: r.meses.map(() => 35),
+          borderColor: C.ink4,
+          borderDash: [5, 5],
+          borderWidth: 1.5,
+          pointRadius: 0,
+          fill: false
         }
       ]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { position: "bottom" } },
+      plugins: {
+        legend: { position: "bottom" },
+        tooltip: { callbacks: { label: ctx => ctx.datasetIndex ? "Benchmark 35%" : `${fmt(ctx.raw)}% (${r.meses[ctx.dataIndex].salidas} de ${r.meses[ctx.dataIndex].ingresos} ingresos)` } }
+      },
       scales: {
         ...baseScales,
-        y: { ...baseScales.y, beginAtZero: false, ticks: { ...baseScales.y.ticks, callback: v => v + "%" }, suggestedMin: 30, suggestedMax: 80 }
+        y: { ...baseScales.y, beginAtZero: true, ticks: { ...baseScales.y.ticks, callback: v => v + "%" }, suggestedMax: 60 }
       }
     }
   });
@@ -1527,7 +2147,7 @@ function renderAnalistas() {
 
   wrap.innerHTML = data.analistas.map(a => {
     const initial = a.nombre.charAt(0).toUpperCase();
-    const deltaStr = a.delta > 0 ? `+${a.delta} día${a.delta > 1 ? "s" : ""}` : (a.delta < 0 ? `${a.delta} días` : "= meta");
+    const deltaStr = a.delta > 0 ? `+${fmt(a.delta)} días` : (a.delta < 0 ? `${fmt(a.delta)} días` : "= meta");
     return `
       <div class="analyst-card">
         <div class="analyst-card__top">
@@ -1545,7 +2165,7 @@ function renderAnalistas() {
         <div class="analyst-card__metric-row">
           <div class="analyst-metric">
             <span class="analyst-metric__label">Time to Hire</span>
-            <span class="analyst-metric__value tnum">${a.dias} <small style="font-size:11px;color:var(--ink-3)">días</small></span>
+            <span class="analyst-metric__value tnum">${fmt(a.dias)} <small style="font-size:11px;color:var(--ink-3)">días</small></span>
           </div>
           <div class="analyst-metric">
             <span class="analyst-metric__label">RQs gestionadas</span>
@@ -1569,16 +2189,16 @@ function renderAnalistas() {
       labels: data.analistas.map(a => a.nombre),
       datasets: [
         {
-          label: "RQs gestionadas",
+          label: "RQs gestionadas", order: 2,
           data: data.analistas.map(a => a.rqs),
-          backgroundColor: C.ink,
+          backgroundColor: "#C9C6BD",
           borderRadius: 5,
-          barThickness: 22,
+          maxBarThickness: 22, categoryPercentage: 0.8, barPercentage: 0.85,
           yAxisID: "y"
         },
         {
-          label: "Days to Hire",
-          type: "line",
+          label: "Días promedio",
+          type: "line", order: 1,
           data: data.analistas.map(a => a.dias),
           borderColor: C.accent,
           backgroundColor: C.accent,
@@ -1610,20 +2230,20 @@ function renderAnalistas() {
 function renderSedes() {
   const sedes = [...DASHBOARD_DATA.sedes].sort((a, b) => b.vacantes - a.vacantes);
 
-  $("#sedesTotal").innerHTML = `<i data-lucide="map-pin" class="icon-sm"></i> ${DASHBOARD_DATA.sedesTotales.vacantes} vacantes · ${DASHBOARD_DATA.sedesTotales.dias} días prom.`;
+  $("#sedesTotal").innerHTML = `<i data-lucide="map-pin" class="icon-sm"></i> ${DASHBOARD_DATA.sedesTotales.vacantes} vacantes · ${fmt(DASHBOARD_DATA.sedesTotales.dias)} días prom.`;
 
   // Chart vacantes (horizontal)
   const ctxV = document.getElementById("chartSedesVacantes").getContext("2d");
   new Chart(ctxV, {
     type: "bar",
     data: {
-      labels: sedes.map(s => s.sede),
+      labels: sedes.slice(0, 15).map(s => s.sede),
       datasets: [{
         label: "Vacantes",
-        data: sedes.map(s => s.vacantes),
+        data: sedes.slice(0, 15).map(s => s.vacantes),
         backgroundColor: C.ink,
         borderRadius: 4,
-        barThickness: 14
+        maxBarThickness: 14, categoryPercentage: 0.8, barPercentage: 0.85
       }]
     },
     options: {
@@ -1633,13 +2253,13 @@ function renderSedes() {
       plugins: { legend: { display: false } },
       scales: {
         x: { ...baseScales.x, beginAtZero: true, grid: { color: C.line, drawBorder: false } },
-        y: { ...baseScales.y, grid: { display: false } }
+        y: { ...baseScales.y, grid: { display: false }, ticks: { ...baseScales.y.ticks, autoSkip: false } }
       }
     }
   });
 
   // Chart días (horizontal con color por status)
-  const sortedByDias = [...DASHBOARD_DATA.sedes].sort((a, b) => b.dias - a.dias);
+  const sortedByDias = sedes.slice(0, 15).sort((a, b) => b.dias - a.dias);
   const ctxD = document.getElementById("chartSedesDias").getContext("2d");
   new Chart(ctxD, {
     type: "bar",
@@ -1650,7 +2270,7 @@ function renderSedes() {
         data: sortedByDias.map(s => s.dias),
         backgroundColor: sortedByDias.map(s => statusColor(s.status)),
         borderRadius: 4,
-        barThickness: 14
+        maxBarThickness: 14, categoryPercentage: 0.8, barPercentage: 0.85
       }]
     },
     options: {
@@ -1659,11 +2279,11 @@ function renderSedes() {
       maintainAspectRatio: false,
       plugins: {
         legend: { display: false },
-        tooltip: { callbacks: { label: ctx => `${ctx.raw} días` } }
+        tooltip: { callbacks: { label: ctx => `${fmt(ctx.raw)} días` } }
       },
       scales: {
         x: { ...baseScales.x, beginAtZero: true, grid: { color: C.line, drawBorder: false } },
-        y: { ...baseScales.y, grid: { display: false } }
+        y: { ...baseScales.y, grid: { display: false }, ticks: { ...baseScales.y.ticks, autoSkip: false } }
       }
     }
   });
@@ -1694,7 +2314,7 @@ function renderSedes() {
         <td></td>
         <td><strong>Total general</strong></td>
         <td class="num tnum"><strong>${DASHBOARD_DATA.sedesTotales.vacantes}</strong></td>
-        <td class="num tnum"><strong>${DASHBOARD_DATA.sedesTotales.dias}</strong></td>
+        <td class="num tnum"><strong>${fmt(DASHBOARD_DATA.sedesTotales.dias)}</strong></td>
         <td class="num tnum">100%</td>
         <td>—</td>
       </tr>
@@ -1716,15 +2336,15 @@ function buildBarLineChart(canvasId, { labels, bars, line, status, barLabel, lin
       labels,
       datasets: [
         {
-          label: barLabel,
+          label: barLabel, order: 2,
           data: bars,
           backgroundColor: "rgba(10,10,10,0.85)",
           borderRadius: 5,
-          barThickness: 26,
+          maxBarThickness: 26, categoryPercentage: 0.8, barPercentage: 0.85,
           yAxisID: "y"
         },
         {
-          label: lineLabel,
+          label: lineLabel, order: 1,
           type: "line",
           data: line,
           borderColor: C.accent,
@@ -1795,7 +2415,7 @@ function buildBarChartStatus(canvasId, { labels, data, status, label }) {
         data,
         backgroundColor: data.map((_, i) => statusColor(status[i])),
         borderRadius: 5,
-        barThickness: 36
+        maxBarThickness: 36, categoryPercentage: 0.8, barPercentage: 0.85
       }]
     },
     options: {
